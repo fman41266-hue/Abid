@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Daily Post Agent</title>
+<link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=Satoshi:wght@300;400;500;700&display=swap" rel="stylesheet"/>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap');
+
+:root {
+  --bg: #070710;
+  --s1: #0f0f1e;
+  --s2: #161628;
+  --s3: #1e1e35;
+  --gold: #f5c842;
+  --gold2: #ffd97d;
+  --blue: #4f8eff;
+  --green: #2ecc8a;
+  --red: #ff5f6d;
+  --text: #eeeeff;
+  --muted: #6666aa;
+  --border: rgba(255,255,255,0.07);
+  --glow-gold: 0 0 40px rgba(245,200,66,0.15);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+body::before {
+  content:'';
+  position:fixed;
+  inset:0;
+  background:
+    radial-gradient(ellipse 50% 35% at 15% 0%, rgba(79,142,255,0.07) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 30% at 85% 100%, rgba(245,200,66,0.07) 0%, transparent 60%);
+  pointer-events:none;
+}
+
+.wrap { max-width:780px; margin:0 auto; padding:0 18px 60px; position:relative; }
+
+/* Header */
+.header {
+  text-align:center;
+  padding: 40px 0 30px;
+}
+.agent-chip {
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  background: rgba(245,200,66,0.08);
+  border: 1px solid rgba(245,200,66,0.2);
+  border-radius:100px;
+  padding:6px 16px;
+  font-size:12px;
+  color:var(--gold);
+  letter-spacing:0.06em;
+  text-transform:uppercase;
+  font-weight:600;
+  margin-bottom:20px;
+}
+.dot-live {
+  width:7px;height:7px;border-radius:50%;
+  background:var(--green);
+  box-shadow:0 0 8px var(--green);
+  animation:blink 1.5s infinite;
+}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+
+.header h1 {
+  font-family:'Syne',sans-serif;
+  font-size:clamp(26px,5vw,42px);
+  font-weight:800;
+  letter-spacing:-0.03em;
+  line-height:1.1;
+  margin-bottom:10px;
+}
+.header h1 span {
+  background: linear-gradient(90deg, var(--gold), var(--gold2));
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+.header p { color:var(--muted); font-size:14px; line-height:1.6; }
+
+/* Setup Card */
+.setup-card {
+  background: var(--s1);
+  border: 1px solid var(--border);
+  border-radius:20px;
+  padding:26px;
+  margin-bottom:16px;
+  position:relative;
+  overflow:hidden;
+}
+.setup-card::before {
+  content:'';
+  position:absolute;
+  top:0;left:0;right:0;height:2px;
+  background: linear-gradient(90deg, var(--gold), transparent);
+  opacity:0.6;
+}
+.section-label {
+  font-family:'Syne',sans-serif;
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:0.1em;
+  text-transform:uppercase;
+  color:var(--gold);
+  margin-bottom:16px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.section-label::after {
+  content:'';
+  flex:1;
+  height:1px;
+  background: rgba(245,200,66,0.15);
+}
+
+.grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+@media(max-width:550px){ .grid2{grid-template-columns:1fr;} }
+
+.fgroup { margin-bottom:14px; }
+.fgroup label {
+  display:block;
+  font-size:12px;
+  color:var(--muted);
+  margin-bottom:6px;
+  font-weight:500;
+}
+.fgroup input, .fgroup textarea, .fgroup select {
+  width:100%;
+  background:var(--s2);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:11px 14px;
+  color:var(--text);
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:14px;
+  outline:none;
+  transition:border 0.2s, box-shadow 0.2s;
+}
+.fgroup input:focus, .fgroup textarea:focus, .fgroup select:focus {
+  border-color:rgba(245,200,66,0.4);
+  box-shadow:0 0 0 3px rgba(245,200,66,0.06);
+}
+.fgroup textarea { min-height:70px; resize:vertical; }
+select option { background:var(--s2); }
+
+/* Services checkboxes */
+.services-grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+}
+.svc-check {
+  display:flex;
+  align-items:center;
+  gap:9px;
+  background:var(--s2);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:10px 14px;
+  cursor:pointer;
+  transition:all 0.2s;
+  user-select:none;
+}
+.svc-check:hover { border-color:rgba(245,200,66,0.3); }
+.svc-check input[type=checkbox] { display:none; }
+.svc-check .svc-box {
+  width:18px;height:18px;
+  border:1.5px solid var(--muted);
+  border-radius:5px;
+  display:flex;align-items:center;justify-content:center;
+  transition:all 0.2s;
+  flex-shrink:0;
+}
+.svc-check input:checked ~ .svc-box {
+  background:var(--gold);
+  border-color:var(--gold);
+}
+.svc-check input:checked ~ .svc-box::after { content:'✓'; font-size:11px; color:#000; font-weight:800; }
+.svc-check .svc-label { font-size:13px; font-weight:500; }
+
+/* Generate Button */
+.gen-btn {
+  width:100%;
+  padding:16px;
+  border:none;
+  border-radius:14px;
+  background: linear-gradient(135deg, #f5c842, #ffaa00);
+  color:#000;
+  font-family:'Syne',sans-serif;
+  font-size:15px;
+  font-weight:800;
+  cursor:pointer;
+  transition:all 0.25s;
+  letter-spacing:0.02em;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  margin-top:6px;
+}
+.gen-btn:hover { transform:translateY(-2px); box-shadow:0 12px 40px rgba(245,200,66,0.3); }
+.gen-btn:active { transform:translateY(0); }
+.gen-btn:disabled { opacity:0.5; cursor:not-allowed; transform:none; box-shadow:none; }
+
+/* Spinner */
+.spinner {
+  width:18px;height:18px;
+  border:2.5px solid rgba(0,0,0,0.2);
+  border-top-color:#000;
+  border-radius:50%;
+  animation:spin 0.7s linear infinite;
+  display:none;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Output Section */
+.output-section { display:none; animation:fadeUp 0.4s ease; }
+.output-section.show { display:block; }
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+/* Today badge */
+.today-banner {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  background: linear-gradient(135deg, rgba(245,200,66,0.08), rgba(79,142,255,0.06));
+  border:1px solid rgba(245,200,66,0.15);
+  border-radius:14px;
+  padding:14px 18px;
+  margin-bottom:14px;
+}
+.today-info { display:flex;align-items:center;gap:10px; }
+.today-icon { font-size:24px; }
+.today-title { font-family:'Syne',sans-serif; font-size:14px; font-weight:700; }
+.today-sub { font-size:12px; color:var(--muted); margin-top:2px; }
+.topic-badge {
+  padding:5px 14px;
+  border-radius:100px;
+  font-size:12px;
+  font-weight:700;
+  font-family:'Syne',sans-serif;
+}
+.topic-rent { background:rgba(79,142,255,0.15); color:#7ab4ff; border:1px solid rgba(79,142,255,0.2); }
+.topic-tour { background:rgba(46,204,138,0.15); color:#5eedb0; border:1px solid rgba(46,204,138,0.2); }
+
+/* Output Cards */
+.out-card {
+  background:var(--s1);
+  border:1px solid var(--border);
+  border-radius:18px;
+  padding:22px;
+  margin-bottom:14px;
+  position:relative;
+}
+.out-card-header {
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:16px;
+}
+.out-card-title {
+  font-family:'Syne',sans-serif;
+  font-size:13px;
+  font-weight:700;
+  display:flex;align-items:center;gap:7px;
+}
+.out-card-title .icon-pill {
+  background:var(--s3);
+  border-radius:8px;
+  padding:4px 8px;
+  font-size:15px;
+}
+.copy-btn {
+  background:var(--s3);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:5px 12px;
+  color:var(--muted);
+  font-size:11px;
+  cursor:pointer;
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-weight:600;
+  transition:all 0.2s;
+}
+.copy-btn:hover { color:var(--text); border-color:rgba(255,255,255,0.15); }
+
+.out-text {
+  font-size:14px;
+  line-height:1.8;
+  color:#c8c8e8;
+  white-space:pre-wrap;
+  background:var(--s2);
+  border-radius:10px;
+  padding:14px;
+  border:1px solid var(--border);
+}
+
+/* Schedule preview */
+.schedule-row {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:10px 14px;
+  border-radius:10px;
+  margin-bottom:6px;
+  background:var(--s2);
+  border:1px solid var(--border);
+  font-size:13px;
+}
+.schedule-day {
+  font-family:'Syne',sans-serif;
+  font-weight:700;
+  min-width:80px;
+  color:var(--gold);
+}
+.schedule-topic { color:var(--muted); flex:1; }
+.today-marker {
+  font-size:10px;
+  background:var(--green);
+  color:#000;
+  padding:2px 8px;
+  border-radius:100px;
+  font-weight:700;
+  font-family:'Syne',sans-serif;
+}
+
+/* History pills */
+.history-pills { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+.h-pill {
+  background:var(--s3);
+  border:1px solid var(--border);
+  border-radius:100px;
+  padding:4px 12px;
+  font-size:11px;
+  color:var(--muted);
+}
+
+/* Actions row */
+.actions-row {
+  display:flex;gap:10px;flex-wrap:wrap;
+  margin-top:14px;
+}
+.action-btn {
+  display:flex;align-items:center;gap:6px;
+  padding:10px 18px;
+  border-radius:10px;
+  font-family:'Syne',sans-serif;
+  font-size:13px;
+  font-weight:700;
+  cursor:pointer;
+  border:none;
+  transition:all 0.2s;
+}
+.action-btn-primary {
+  background:linear-gradient(135deg,#f5c842,#ffaa00);
+  color:#000;
+}
+.action-btn-primary:hover { transform:translateY(-1px); box-shadow:0 6px 20px rgba(245,200,66,0.25); }
+.action-btn-secondary {
+  background:var(--s2);
+  color:var(--text);
+  border:1px solid var(--border);
+}
+.action-btn-secondary:hover { background:var(--s3); }
+
+.divider { height:1px; background:var(--border); margin:20px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="header">
+    <div class="agent-chip"><span class="dot-live"></span> Smart Post Agent</div>
+    <h1>Aapka <span>Daily Post</span><br/>Agent 🤖</h1>
+    <p>Sirf ek baar company details baro — agent khud sochega, daily nayi post banayega</p>
+  </div>
+
+  <!-- Setup -->
+  <div class="setup-card">
+    <div class="section-label">Company Setup — Sirf Ek Baar</div>
+
+    <div class="grid2">
+      <div class="fgroup">
+        <label>Company ka Naam *</label>
+        <input type="text" id="compName" placeholder="Al Noor Travel & Rent"/>
+      </div>
+      <div class="fgroup">
+        <label>Contact Number *</label>
+        <input type="text" id="compPhone" placeholder="+971 50 123 4567"/>
+      </div>
+    </div>
+
+    <div class="fgroup">
+      <label>Location / City</label>
+      <input type="text" id="compCity" placeholder="Dubai, UAE"/>
+    </div>
+
+    <div class="fgroup">
+      <label>Kaunsi Services dete ho? (Select karo)</label>
+      <div class="services-grid" id="servicesGrid">
+        <label class="svc-check">
+          <input type="checkbox" value="rent_a_car" checked/>
+          <span class="svc-box"></span>
+          <span class="svc-label">🚗 Rent a Car</span>
+        </label>
+        <label class="svc-check">
+          <input type="checkbox" value="tourism" checked/>
+          <span class="svc-box"></span>
+          <span class="svc-label">🏝️ Tourism / Places Visit</span>
+        </label>
+        <label class="svc-check">
+          <input type="checkbox" value="airport"/>
+          <span class="svc-box"></span>
+          <span class="svc-label">✈️ Airport Transfer</span>
+        </label>
+        <label class="svc-check">
+          <input type="checkbox" value="visa"/>
+          <span class="svc-box"></span>
+          <span class="svc-label">📋 Visa Services</span>
+        </label>
+        <label class="svc-check">
+          <input type="checkbox" value="hotel"/>
+          <span class="svc-box"></span>
+          <span class="svc-label">🏨 Hotel Booking</span>
+        </label>
+        <label class="svc-check">
+          <input type="checkbox" value="tour_packages"/>
+          <span class="svc-box"></span>
+          <span class="svc-label">📦 Tour Packages</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="fgroup">
+      <label>Language preference</label>
+      <select id="langPref">
+        <option value="urdu">اردو (Urdu)</option>
+        <option value="arabic">العربية (Arabic)</option>
+        <option value="english">English</option>
+        <option value="mix">Mix (Urdu + English)</option>
+      </select>
+    </div>
+
+    <button class="gen-btn" id="genBtn" onclick="generateDailyPost()">
+      <span id="genBtnText">⚡ Aaj Ki Post Generate Karo</span>
+      <div class="spinner" id="mainSpinner"></div>
+    </button>
+  </div>
+
+  <!-- Output -->
+  <div class="output-section" id="outputSection">
+
+    <div class="today-banner" id="todayBanner">
+      <div class="today-info">
+        <span class="today-icon" id="todayIcon">🚗</span>
+        <div>
+          <div class="today-title" id="todayTitle">Aaj ki post</div>
+          <div class="today-sub" id="todayDate"></div>
+        </div>
+      </div>
+      <span class="topic-badge" id="topicBadge">—</span>
+    </div>
+
+    <!-- Caption -->
+    <div class="out-card">
+      <div class="out-card-header">
+        <div class="out-card-title"><span class="icon-pill">📝</span> Post Caption</div>
+        <button class="copy-btn" onclick="copyText('captionText', this)">Copy</button>
+      </div>
+      <div class="out-text" id="captionText">—</div>
+    </div>
+
+    <!-- Generated Image -->
+    <div class="out-card">
+      <div class="out-card-header">
+        <div class="out-card-title"><span class="icon-pill">🎨</span> AI Generated Image</div>
+        <button class="copy-btn" id="downloadBtn" onclick="downloadImage()" style="display:none">⬇️ Download</button>
+      </div>
+      <!-- Image display area -->
+      <div id="imgLoading" style="display:none;text-align:center;padding:30px 0;">
+        <div style="display:inline-block;width:32px;height:32px;border:3px solid rgba(245,200,66,0.2);border-top-color:var(--gold);border-radius:50%;animation:spin 0.8s linear infinite;"></div>
+        <div style="color:var(--muted);font-size:13px;margin-top:10px;">Image ban rahi hai... (10-20 sec)</div>
+      </div>
+      <div id="imgResult" style="display:none;">
+        <img id="generatedImg" src="" alt="Generated Post Image"
+          style="width:100%;border-radius:12px;border:1px solid var(--border);display:block;"/>
+      </div>
+      <div id="imgError" style="display:none;" class="out-text" style="color:#ff5f6d;"></div>
+      <!-- Prompt used -->
+      <div style="margin-top:12px;">
+        <div style="font-size:11px;color:var(--muted);margin-bottom:6px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;">Image Prompt Used</div>
+        <div class="out-text" id="imageText" style="font-size:12px;">—</div>
+        <button class="copy-btn" onclick="copyText('imageText', this)" style="margin-top:8px;">Copy Prompt</button>
+      </div>
+    </div>
+
+    <!-- Hashtags -->
+    <div class="out-card">
+      <div class="out-card-header">
+        <div class="out-card-title"><span class="icon-pill">#</span> Hashtags</div>
+        <button class="copy-btn" onclick="copyText('hashText', this)">Copy</button>
+      </div>
+      <div class="out-text" id="hashText">—</div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Week Schedule Preview -->
+    <div class="setup-card">
+      <div class="section-label">Is Hafte Ka Schedule</div>
+      <div id="scheduleList"></div>
+    </div>
+
+    <!-- Actions -->
+    <div class="actions-row">
+      <button class="action-btn action-btn-primary" onclick="generateDailyPost()">🔄 Dobara Generate Karo</button>
+      <button class="action-btn action-btn-secondary" onclick="copyAll()">📋 Sab Copy Karo</button>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+// Topic rotation logic — smart cycling
+const topicMap = {
+  rent_a_car:    { label:'Rent a Car', icon:'🚗', badge:'topic-rent' },
+  tourism:       { label:'Tourism',    icon:'🏝️', badge:'topic-tour' },
+  airport:       { label:'Airport Transfer', icon:'✈️', badge:'topic-rent' },
+  visa:          { label:'Visa Services', icon:'📋', badge:'topic-tour' },
+  hotel:         { label:'Hotel Booking', icon:'🏨', badge:'topic-tour' },
+  tour_packages: { label:'Tour Packages', icon:'📦', badge:'topic-tour' },
+};
+
+const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const today = new Date();
+
+function getSelectedServices() {
+  const checks = document.querySelectorAll('#servicesGrid input[type=checkbox]:checked');
+  return Array.from(checks).map(c => c.value);
+}
+
+function getTodayTopic(services) {
+  if(!services.length) return null;
+  // Cycle based on day of year so it rotates daily automatically
+  const dayOfYear = Math.floor((today - new Date(today.getFullYear(),0,0)) / 86400000);
+  return services[dayOfYear % services.length];
+}
+
+function buildWeekSchedule(services) {
+  if(!services.length) return [];
+  const schedule = [];
+  const dayOfYear = Math.floor((today - new Date(today.getFullYear(),0,0)) / 86400000);
+  for(let i=0;i<7;i++){
+    const d = new Date(today);
+    d.setDate(today.getDate() - today.getDay() + i);
+    const doy = Math.floor((d - new Date(d.getFullYear(),0,0)) / 86400000);
+    const svc = services[doy % services.length];
+    schedule.push({ day: days[i], svc, isToday: i === today.getDay() });
+  }
+  return schedule;
+}
+
+function renderSchedule(services) {
+  const schedule = buildWeekSchedule(services);
+  const el = document.getElementById('scheduleList');
+  el.innerHTML = schedule.map(s => {
+    const t = topicMap[s.svc] || { label: s.svc, icon:'📌' };
+    return `<div class="schedule-row">
+      <span class="schedule-day">${s.day}</span>
+      <span>${t.icon}</span>
+      <span class="schedule-topic">${t.label}</span>
+      ${s.isToday ? '<span class="today-marker">TODAY</span>' : ''}
+    </div>`;
+  }).join('');
+}
+
+async function generateDailyPost() {
+  const name = document.getElementById('compName').value.trim();
+  const phone = document.getElementById('compPhone').value.trim();
+  const city = document.getElementById('compCity').value.trim() || 'Dubai';
+  const lang = document.getElementById('langPref').value;
+  const services = getSelectedServices();
+
+  if(!name || !phone) { alert('Company name aur phone number zaroor bharo!'); return; }
+  if(!services.length) { alert('Kam az kam ek service select karo!'); return; }
+
+  const topicKey = getTodayTopic(services);
+  const topic = topicMap[topicKey] || { label: topicKey, icon:'📌', badge:'topic-rent' };
+
+  const btn = document.getElementById('genBtn');
+  const spinner = document.getElementById('mainSpinner');
+  const btnText = document.getElementById('genBtnText');
+  btn.disabled = true;
+  spinner.style.display = 'block';
+  btnText.textContent = 'Soch raha hoon...';
+
+  const langInst = {
+    urdu: 'Urdu mein likho. Roman Urdu bhi chalega.',
+    arabic: 'Arabic mein likho.',
+    english: 'English mein likho.',
+    mix: 'Mix Urdu-English mein likho (Romanized Urdu).'
+  }[lang];
+
+  const todayStr = today.toLocaleDateString('en-PK', { weekday:'long', day:'numeric', month:'long' });
+
+  const prompt = `Tum ek professional social media manager ho jo ${city} mein ${name} company ke liye kaam karte ho.
+
+Company Info:
+- Naam: ${name}
+- Phone/WhatsApp: ${phone}
+- City: ${city}
+- Services: ${services.map(s => topicMap[s]?.label || s).join(', ')}
+
+Aaj (${todayStr}) ki post topic hai: **${topic.label}**
+
+${langInst}
+
+Generate karo 3 alag sections, EXACTLY is format mein:
+
+---CAPTION---
+(Engaging Facebook/Instagram post caption. 4-6 lines. Dil ko chhoone wala. Company name aur phone number include karo. Call to action ho.)
+
+---IMAGE_PROMPT---
+(Detailed image generation prompt for Grok AI or Meta AI. Professional, photorealistic style. ${city} context. ${topic.label} related scene. Bright, attractive. 3-4 lines.)
+
+---HASHTAGS---
+(20 relevant hashtags for ${city} ${topic.label} market. Mix of English and local.)
+
+Sirf yeh 3 sections likho, koi aur text nahi.`;
+
+  try {
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({
+        model:"claude-sonnet-4-20250514",
+        max_tokens:1000,
+        messages:[{role:"user",content:prompt}]
+      })
+    });
+    const data = await res.json();
+    const raw = data.content.map(b=>b.text||'').join('');
+
+    const caption = extract(raw,'CAPTION');
+    const imageP  = extract(raw,'IMAGE_PROMPT');
+    const hashes  = extract(raw,'HASHTAGS');
+
+    document.getElementById('captionText').textContent = caption;
+    document.getElementById('imageText').textContent   = imageP;
+    document.getElementById('hashText').textContent    = hashes;
+
+    document.getElementById('todayIcon').textContent   = topic.icon;
+    document.getElementById('todayTitle').textContent  = `${topic.icon} Aaj: ${topic.label}`;
+    document.getElementById('todayDate').textContent   = todayStr;
+    const badge = document.getElementById('topicBadge');
+    badge.textContent = topic.label;
+    badge.className = `topic-badge ${topic.badge}`;
+
+    renderSchedule(services);
+    document.getElementById('outputSection').classList.add('show');
+    document.getElementById('outputSection').scrollIntoView({behavior:'smooth', block:'start'});
+
+    // Now generate image via Pollinations.ai
+    generateImage(imageP);
+
+  } catch(e) {
+    alert('Error: ' + e.message);
+  }
+
+  btn.disabled = false;
+  spinner.style.display = 'none';
+  btnText.textContent = '⚡ Aaj Ki Post Generate Karo';
+}
+
+let currentImageUrl = '';
+
+function generateImage(prompt) {
+  document.getElementById('imgLoading').style.display = 'block';
+  document.getElementById('imgResult').style.display  = 'none';
+  document.getElementById('imgError').style.display   = 'none';
+  document.getElementById('downloadBtn').style.display = 'none';
+
+  const cleanPrompt = prompt.replace(/\n/g,' ').trim();
+  const encoded = encodeURIComponent(cleanPrompt);
+  const url = `https://image.pollinations.ai/prompt/${encoded}?width=1080&height=1080&nologo=true&enhance=true&seed=${Date.now()}`;
+  currentImageUrl = url;
+
+  const img = document.getElementById('generatedImg');
+  img.onload = () => {
+    document.getElementById('imgLoading').style.display = 'none';
+    document.getElementById('imgResult').style.display  = 'block';
+    document.getElementById('downloadBtn').style.display = 'inline-block';
+  };
+  img.onerror = () => {
+    document.getElementById('imgLoading').style.display = 'none';
+    document.getElementById('imgError').style.display   = 'block';
+    document.getElementById('imgError').textContent = '⚠️ Image generate nahi hui. Dobara try karo ya internet check karo.';
+  };
+  img.src = url;
+}
+
+function downloadImage() {
+  window.open(currentImageUrl, '_blank');
+}
+
+function extract(text, key) {
+  const re = new RegExp(`---${key}---([\\s\\S]*?)(?=---|$)`);
+  const m = text.match(re);
+  return m ? m[1].trim() : text;
+}
+
+function copyText(id, btn) {
+  const text = document.getElementById(id).textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const orig = btn.textContent;
+    btn.textContent = '✅ Copied!';
+    setTimeout(()=>btn.textContent=orig, 2000);
+  });
+}
+
+function copyAll() {
+  const c = document.getElementById('captionText').textContent;
+  const i = document.getElementById('imageText').textContent;
+  const h = document.getElementById('hashText').textContent;
+  navigator.clipboard.writeText(`CAPTION:\n${c}\n\nIMAGE PROMPT:\n${i}\n\nHASHTAGS:\n${h}`);
+  alert('✅ Sab kuch copy ho gaya!');
+}
+</script>
+</body>
+</html>
